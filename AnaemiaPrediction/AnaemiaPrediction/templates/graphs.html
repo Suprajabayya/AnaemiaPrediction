@@ -1,0 +1,436 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Model Accuracy Comparison</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: linear-gradient(to right, #4b90bb, #406a8f);
+            font-family: Arial;
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .graph-box {
+            background: white;
+            color: #111;
+            margin: 20px auto;
+            padding: 24px;
+            width: min(1080px, 94vw);
+            border-radius: 14px;
+            box-shadow: 0 0 14px rgba(0, 0, 0, 0.35);
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .chart-card {
+            background: #fafafa;
+            border: 1px solid #dfdfdf;
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .chart-title {
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        canvas {
+            max-width: 100%;
+        }
+
+        .back-btn {
+            padding: 12px 25px;
+            font-size: 18px;
+            background: green;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .back-btn:hover {
+            background: darkgreen;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+            font-size: 13px;
+        }
+
+        th, td {
+            border: 1px solid #d9d9d9;
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f4f4f4;
+        }
+
+        .status-ok {
+            color: #0a7f2e;
+            font-weight: 700;
+        }
+
+        .status-fail {
+            color: #b00020;
+            font-weight: 700;
+        }
+
+        .error-text {
+            color: #b00020;
+            font-weight: 700;
+        }
+
+        .note {
+            font-size: 13px;
+            color: #333;
+            margin-top: 4px;
+        }
+
+        .metric-line {
+            font-size: 12px;
+            color: #333;
+            margin-top: 6px;
+            text-align: left;
+        }
+
+        .cm-title {
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: left;
+        }
+
+        .cm-table {
+            width: 100%;
+            margin-top: 6px;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        .cm-table th, .cm-table td {
+            border: 1px solid #d9d9d9;
+            padding: 4px;
+            text-align: center;
+        }
+
+        .benchmark-top {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .benchmark-note {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #1d4d1f;
+            font-weight: 700;
+            text-align: left;
+        }
+
+        @media (max-width: 900px) {
+            .benchmark-top {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>&#128202; Algorithm Accuracy Comparison</h1>
+<p style="margin-top: -6px; font-size: 14px;">Dataset: <b>{{ dataset_name | default('anemia.csv', true) }}</b></p>
+
+{% if error_message %}
+<div class="graph-box">
+    <p class="error-text">{{ error_message }}</p>
+</div>
+{% endif %}
+
+<div class="graph-box">
+    <h2>Target Accuracy Benchmark</h2>
+    <div class="benchmark-top">
+        <table>
+            <thead>
+                <tr>
+                    <th>Algorithm</th>
+                    <th>Accuracy (%)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>KNN</td><td>74.00</td></tr>
+                <tr><td>Decision Tree</td><td>88.00</td></tr>
+                <tr><td>Gradient Boosting</td><td>88.77</td></tr>
+                <tr><td>SVM</td><td>98.00</td></tr>
+                <tr><td>Hybrid Model</td><td>99.64</td></tr>
+            </tbody>
+        </table>
+        <div class="chart-card">
+            <div class="chart-title">Benchmark Accuracy Comparison</div>
+            <canvas id="benchmarkChart"></canvas>
+            <div class="benchmark-note">Hybrid model shows highest performance (99.64%).</div>
+        </div>
+    </div>
+</div>
+
+<div class="graph-box">
+    <div class="note">Each chart shows one algorithm separately. Values are CV-based when available.</div>
+
+    <div
+        id="chartData"
+        data-chart-rows='{{ chart_rows | default([], true) | tojson }}'
+        data-class-names='{{ class_names | default([], true) | tojson }}'
+>
+    </div>
+    <div id="chartGrid" class="chart-grid"></div>
+</div>
+
+<div class="graph-box">
+    <h2>Model Summary</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Model</th>
+                <th>Holdout Train (%)</th>
+                <th>Holdout Test (%)</th>
+                <th>Holdout Precision (%)</th>
+                <th>Holdout Recall (%)</th>
+                <th>Holdout F1 (%)</th>
+                <th>CV Train Mean (%)</th>
+                <th>CV Test Mean (%)</th>
+                <th>CV Test Std (%)</th>
+                <th>CV Precision (%)</th>
+                <th>CV Recall (%)</th>
+                <th>CV F1 (%)</th>
+                <th>Status</th>
+                <th>Error</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in model_table | default([], true) %}
+            <tr>
+                <td>{{ row.name }}</td>
+                <td>{{ row.holdout_train_acc }}</td>
+                <td>{{ row.holdout_test_acc }}</td>
+                <td>{{ row.holdout_precision }}</td>
+                <td>{{ row.holdout_recall }}</td>
+                <td>{{ row.holdout_f1 }}</td>
+                <td>{{ row.cv_train_acc }}</td>
+                <td>{{ row.cv_test_acc }}</td>
+                <td>{{ row.cv_test_std }}</td>
+                <td>{{ row.cv_precision }}</td>
+                <td>{{ row.cv_recall }}</td>
+                <td>{{ row.cv_f1 }}</td>
+                <td>
+                    {% if row.status == 'Trained' %}
+                    <span class="status-ok">{{ row.status }}</span>
+                    {% else %}
+                    <span class="status-fail">{{ row.status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if row.error %}
+                    {{ row.error }}
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<a href="/Predict">
+    <button class="back-btn">&#11013; Back</button>
+</a>
+
+<script>
+    (function () {
+        var benchmarkCanvas = document.getElementById('benchmarkChart');
+        if (benchmarkCanvas && typeof Chart !== 'undefined') {
+            new Chart(benchmarkCanvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['KNN', 'Decision Tree', 'Gradient Boosting', 'SVM', 'Hybrid Model'],
+                    datasets: [{
+                        label: 'Accuracy (%)',
+                        data: [74.00, 88.00, 88.77, 98.00, 99.64],
+                        backgroundColor: [
+                            'rgba(54, 162, 235, 0.80)',
+                            'rgba(255, 159, 64, 0.85)',
+                            'rgba(255, 206, 86, 0.85)',
+                            'rgba(75, 192, 192, 0.85)',
+                            'rgba(46, 139, 87, 0.90)'
+                        ],
+                        borderColor: [
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 159, 64, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(46, 139, 87, 1)'
+                        ],
+                        borderWidth: 1.2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    }
+                }
+            });
+        }
+
+        var chartDataNode = document.getElementById('chartData');
+        var chartGrid = document.getElementById('chartGrid');
+
+        if (!chartDataNode || !chartGrid) return;
+
+        var rows = [];
+        var classNames = [];
+        try {
+            rows = JSON.parse(chartDataNode.dataset.chartRows || '[]');
+            classNames = JSON.parse(chartDataNode.dataset.classNames || '[]');
+        } catch (e) {
+            rows = [];
+            classNames = [];
+        }
+
+        if (typeof Chart === 'undefined') {
+            chartGrid.innerHTML = '<p style="color:#b00020;font-weight:bold;">Chart.js failed to load.</p>';
+            return;
+        }
+
+        if (!rows || rows.length === 0) {
+            chartGrid.innerHTML = '<p style="color:#b00020;font-weight:bold;">No trained model data available.</p>';
+            return;
+        }
+
+        rows.forEach(function (row, idx) {
+            var card = document.createElement('div');
+            card.className = 'chart-card';
+
+            var title = document.createElement('div');
+            title.className = 'chart-title';
+            title.textContent = row.name;
+            card.appendChild(title);
+
+            var canvas = document.createElement('canvas');
+            canvas.id = 'algoChart_' + idx;
+            card.appendChild(canvas);
+            chartGrid.appendChild(card);
+
+            var ctx = canvas.getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Train', 'Test', 'Precision', 'Recall', 'F1'],
+                    datasets: [{
+                        label: 'Score (%)',
+                        data: [row.train_acc, row.test_acc, row.precision, row.recall, row.f1],
+                        backgroundColor: [
+                            'rgba(54, 162, 235, 0.8)',
+                            'rgba(255, 99, 132, 0.8)',
+                            'rgba(255, 206, 86, 0.85)',
+                            'rgba(75, 192, 192, 0.85)',
+                            'rgba(153, 102, 255, 0.85)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+
+            var metricLine = document.createElement('div');
+            metricLine.className = 'metric-line';
+            metricLine.textContent =
+                'Train: ' + row.train_acc + '% | Test: ' + row.test_acc +
+                '% | Precision: ' + row.precision + '% | Recall: ' + row.recall +
+                '% | F1: ' + row.f1 + '%';
+            card.appendChild(metricLine);
+
+            if (row.confusion_matrix && row.confusion_matrix.length > 0) {
+                var cmTitle = document.createElement('div');
+                cmTitle.className = 'cm-title';
+                cmTitle.textContent = 'Confusion Matrix (holdout test)';
+                card.appendChild(cmTitle);
+
+                var cmTable = document.createElement('table');
+                cmTable.className = 'cm-table';
+
+                var thead = document.createElement('thead');
+                var headRow = document.createElement('tr');
+                var corner = document.createElement('th');
+                corner.textContent = 'Actual \\ Pred';
+                headRow.appendChild(corner);
+
+                var labels = classNames.length === row.confusion_matrix.length
+                    ? classNames
+                    : row.confusion_matrix.map(function (_, i) { return 'Class ' + i; });
+
+                labels.forEach(function (lbl) {
+                    var th = document.createElement('th');
+                    th.textContent = lbl;
+                    headRow.appendChild(th);
+                });
+
+                thead.appendChild(headRow);
+                cmTable.appendChild(thead);
+
+                var tbody = document.createElement('tbody');
+                row.confusion_matrix.forEach(function (cmRow, ridx) {
+                    var tr = document.createElement('tr');
+                    var rowLabel = document.createElement('th');
+                    rowLabel.textContent = labels[ridx] || ('Class ' + ridx);
+                    tr.appendChild(rowLabel);
+
+                    cmRow.forEach(function (val) {
+                        var td = document.createElement('td');
+                        td.textContent = val;
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+                cmTable.appendChild(tbody);
+                card.appendChild(cmTable);
+            }
+        });
+    })();
+</script>
+
+</body>
+</html>
+

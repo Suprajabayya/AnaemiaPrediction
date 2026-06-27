@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Anaemia Prediction</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f9f5ff; /* Soft pastel pink-purple */
+    min-height: 100vh;
+    display:flex;
+    flex-direction:column;
+}
+
+/* ================= NAVBAR ================= */
+
+.navbar {
+    background: #7c3aed; /* Darker purple for separation */
+    padding: 18px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #6d28d9;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.navbar h1 {
+    font-size: 20px;
+    margin: 0;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #e0d7ff;
+    margin-left: 30px;
+    font-size: 15px;
+    font-weight: 500;
+    transition: 0.3s ease;
+}
+
+.nav-links a:hover {
+    color: #f9f5ff; /* lighter accent on hover */
+}
+
+/* ================= MAIN ================= */
+
+.container {
+    max-width: 1200px;
+    margin: 60px auto;
+    padding: 0 25px;
+    text-align: center;
+    flex:1;
+}
+
+/* ================= TITLE ================= */
+
+.hero h2 {
+    color: #5b21b6;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 45px;
+}
+
+/* ================= IMAGES ================= */
+
+.image-row {
+    display: flex;
+    justify-content: center;
+    gap: 35px;
+    flex-wrap: wrap;
+    margin-bottom: 50px;
+}
+
+.image-row img {
+    width: 300px;
+    height: 180px;
+    border-radius: 12px;
+    object-fit: cover;
+    box-shadow: 0 6px 18px rgba(0,0,0,.08);
+    transition: 0.3s ease;
+}
+
+.image-row img:hover {
+    transform: translateY(-4px);
+}
+
+/* ================= CONTENT CARD ================= */
+
+.info-box {
+    background: #ffffff;
+    max-width: 950px;
+    margin: auto;
+    padding: 45px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.07);
+    font-size: 16px;
+    line-height: 1.8;
+    color: #374151;
+    text-align: justify;
+}
+
+/* ================= FOOTER ================= */
+
+.footer {
+    background: #7c3aed; /* match navbar */
+    color: #e0d7ff;
+    text-align: center;
+    padding: 16px 10px;
+    font-size: 14px;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 768px) {
+
+    .navbar {
+        flex-direction: column;
+        gap: 10px;
+        padding: 15px 20px;
+        text-align:center;
+    }
+
+    .hero h2 {
+        font-size: 24px;
+    }
+
+    .image-row img {
+        width: 95%;
+        height: 200px;
+    }
+
+    .info-box {
+        padding: 25px;
+        font-size: 15px;
+    }
+}
+
+
+</style>
+
+
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <h1>Anaemia Prediction using Explainable AI</h1>
+    <div class="nav-links">
+        <a href="index">Home</a>
+        <a href="UserLogin">User Login</a>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container">
+
+    <div class="hero">
+        <h2>Explainable Hybrid Model using Random Forest & XGBoost</h2>
+    </div>
+
+    <div class="image-row">
+        <img src="{{ url_for('static', filename='images/medical1.jpg') }}">
+        <img src="{{ url_for('static', filename='images/ai_health.jpg') }}">
+        <img src="{{ url_for('static', filename='images/lab_test.jpg') }}">
+    </div>
+
+    <div class="info-box">
+        Anaemia is a widespread health condition caused by low haemoglobin or reduced red blood cell levels. 
+        Early detection and accurate prediction play a crucial role in improving patient outcomes and 
+        healthcare efficiency. Traditional diagnostic approaches depend largely on statistical techniques 
+        and clinical evaluation, which may lack deeper interpretability.
+
+        <br><br>
+
+        Our explainable artificial intelligence framework integrates Random Forest and XGBoost models to 
+        achieve superior predictive performance while ensuring transparency. This hybrid approach supports 
+        clinicians with reliable insights, enabling informed medical decision-making and enhancing trust 
+        in AI-assisted healthcare systems.
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    © 2026 Anaemia Prediction System | Powered by Explainable AI | Academic Project
+</div>
+
+</body>
+</html>

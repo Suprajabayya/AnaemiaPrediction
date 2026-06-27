@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<title>Anaemia Prediction</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #eef2ff, #f8edff, #ffeef3);
+}
+
+#navbar {
+    background: linear-gradient(90deg, #c7d2fe, #e9d5ff);
+    padding: 14px 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+#menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+#menu ul li {
+    display: inline-block;
+    margin: 0 30px;
+}
+
+#menu ul li a {
+    color: #374151;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+#menu ul li a:hover {
+    color: #4f46e5;
+}
+
+#title-bar {
+    background: linear-gradient(90deg, #b8c6ff, #e0c3fc);
+    padding: 25px 40px;
+    text-align: center;
+    color: #5b21b6;
+    font-size: 22px;
+    font-weight: 700;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+#page {
+    width: 80%;
+    margin: 40px auto;
+    background: white;
+    border-radius: 15px;
+    padding: 40px;
+    box-shadow: 0 15px 35px rgba(150,150,200,0.2);
+    text-align: center;
+}
+
+.welcome {
+    font-size: 22px;
+    color: #6a5acd;
+    margin-top: 10px;
+    font-weight: 600;
+}
+
+.message-box {
+    margin-top: 20px;
+    padding: 12px 18px;
+    background: #f3e8ff;
+    border-left: 5px solid #b8a6ff;
+    border-radius: 8px;
+    display: inline-block;
+    color: #5a4a7a;
+}
+
+.prediction-wrap {
+    margin-top: 14px;
+}
+
+.pred-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #d8d3ea;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 6px 16px rgba(60, 50, 110, 0.08);
+    font-size: 15px;
+}
+
+.pred-table thead th {
+    background: linear-gradient(90deg, #eef2ff, #f3e8ff);
+    color: #3f3a70;
+    font-weight: 700;
+    padding: 12px 10px;
+    border-bottom: 1px solid #d8d3ea;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.pred-table tbody td {
+    padding: 10px;
+    border-bottom: 1px solid #eceaf5;
+    border-right: 1px solid #f0edf9;
+    text-align: center;
+    color: #3a3662;
+}
+
+.pred-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.pred-table tbody td:last-child,
+.pred-table thead th:last-child {
+    border-right: none;
+}
+
+.pred-table tbody tr:nth-child(even) {
+    background: #faf9fe;
+}
+
+.pred-table tbody tr:hover {
+    background: #f4f1ff;
+}
+
+.pred-not-anemic {
+    color: #0a8a2f !important;
+    font-weight: 700;
+}
+
+.pred-anemic {
+    color: #c32020 !important;
+    font-weight: 700;
+}
+
+.prediction-model-note {
+    margin-top: 18px;
+    font-size: 24px;
+    color: #2d4ecf;
+    font-weight: 700;
+}
+</style>
+</head>
+
+<body>
+
+<div id="navbar">
+    <div id="menu">
+        <ul>
+            <li><a href="Predict">Anaemia Prediction</a></li>
+            <li><a href="index">Logout</a></li>
+        </ul>
+    </div>
+</div>
+
+<div id="title-bar">
+    Explainable Anaemia Prediction Framework Leveraging Transparent Hybrid Models Integrating Random Forest and XG-Boost for Enhanced Accuracy
+</div>
+
+<div id="page" style="text-align:center;">
+
+    <div class="welcome">Welcome Admin</div>
+
+    {% if msg %}
+    <div class="message-box">
+        {{ msg|safe }}
+    </div>
+    {% endif %}
+
+    {% if show_graph_button %}
+    <br><br>
+    <center>
+        <a href="/graphs">
+            <button class="graph-btn">&#128202; View Graphs</button>
+        </a>
+    </center>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

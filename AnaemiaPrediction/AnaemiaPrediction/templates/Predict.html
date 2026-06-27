@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Anaemia Prediction</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='default.css') }}">
+
+<style>
+/* ---------- Base ---------- */
+body {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #eef2ff, #f8edff, #ffeef3);
+}
+
+/* ---------- Header ---------- */
+#header {
+    background: linear-gradient(90deg, #b8c6ff, #e0c3fc);
+    padding: 18px 0;
+    text-align: center;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+#header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    padding: 0 20px;
+}
+
+#menu ul {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+}
+
+#menu ul li {
+    display: inline-block;
+    margin: 0 20px;
+}
+
+#menu ul li a {
+    text-decoration: none;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+/* ---------- Main Card ---------- */
+#page {
+    width: 75%;
+    max-width: 900px;
+    margin: 40px auto;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 35px;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(140,140,200,0.25);
+}
+
+/* ---------- Title ---------- */
+.page-title {
+    font-size: 26px;
+    color: #6a5acd;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+/* ---------- Message ---------- */
+.message {
+    margin: 15px auto;
+    padding: 12px 18px;
+    background: #f3e8ff;
+    border-left: 5px solid #b8a6ff;
+    border-radius: 8px;
+    color: #4b3f6b;
+    display: inline-block;
+}
+
+/* ---------- Form ---------- */
+.form-box {
+    margin-top: 25px;
+}
+
+.form-box input[type="file"] {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #d2c7ff;
+    width: 60%;
+}
+
+.form-box input[type="submit"] {
+    margin-top: 18px;
+    padding: 10px 28px;
+    border-radius: 25px;
+    border: 2px solid #d297ff;
+    background: #3b82f6;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.form-box input[type="submit"]:hover {
+    background: #2563eb;
+    box-shadow: 0 6px 16px rgba(59,130,246,0.35);
+}
+
+.form-box select {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #d2c7ff;
+    width: 62%;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.field-label {
+    display: block;
+    margin: 10px auto 6px;
+    font-size: 14px;
+    color: #5a4a7a;
+    font-weight: 600;
+}
+</style>
+
+<script>
+function validate(formObj) {
+    if (formObj.t1.value.length === 0) {
+        alert("Please upload test data");
+        formObj.t1.focus();
+        return false;
+    }
+    return true;
+}
+</script>
+
+</head>
+
+<body>
+
+<!-- Header -->
+<div id="header">
+    <h2>
+        Explainable Anaemia Prediction Framework Leveraging Transparent Hybrid Models
+        Integrating Random Forest and XG-Boost for Enhanced Accuracy
+    </h2>
+    <div id="menu">
+        <ul>
+            <li><a href="Predict">Anaemia Prediction</a></li>
+            <li><a href="index">Logout</a></li>
+        </ul>
+    </div>
+</div>
+
+<!-- Main Page -->
+<div id="page">
+
+    <div class="page-title">Anaemia Prediction Screen</div>
+
+    {% if msg %}
+    <div class="message">
+        {{ msg }}
+    </div>
+    {% endif %}
+
+    <form method="post"
+          action="/PredictAction"
+          enctype="multipart/form-data"
+          onsubmit="return validate(this);"
+          class="form-box">
+
+        <label class="field-label">Training Dataset</label>
+        <select name="dataset_file">
+            {% for file_name in dataset_options | default(['anemia.csv'], true) %}
+            <option value="{{ file_name }}" {% if file_name == selected_dataset %}selected{% endif %}>
+                {{ file_name }}
+            </option>
+            {% endfor %}
+        </select><br>
+
+        <label class="field-label">Test CSV File</label>
+        <input type="file" name="t1"><br>
+        <input type="submit" value="Submit">
+
+    </form>
+
+</div>
+
+</body>
+</html>

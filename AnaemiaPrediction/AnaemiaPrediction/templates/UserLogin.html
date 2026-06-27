@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<title>Anaemia Prediction</title>
+
+<script>
+function validate(formObj)
+{
+    if(formObj.t1.value.length==0)
+    {
+        alert("Please Enter username");
+        formObj.t1.focus();
+        return false;
+    }
+    if(formObj.t2.value.length==0)
+    {
+        alert("Please Enter password");
+        formObj.t2.focus();
+        return false;
+    }
+    return true;
+}
+</script>
+
+<style>
+/* Page background */
+body {
+    margin: 0;
+    height: 100vh;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,
+        #b6c8ff,
+        #c9d8ff,
+        #aebfff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+
+/* Main card */
+.main-container {
+    width: 980px;
+    height: 540px;
+    background: #ffffff;
+    border-radius: 22px;
+    display: flex;
+    box-shadow: 0 25px 60px rgba(37, 99, 235, 0.18);
+
+    overflow: hidden;
+}
+
+/* Left panel */
+.left-panel {
+    flex: 1.2;
+    padding: 70px 60px;
+    background: linear-gradient(145deg,
+        #eef3ff,
+        #ffffff);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+
+.left-panel h1 {
+    font-size: 34px;
+    color: #2d3a8c;
+    margin-bottom: 18px;
+}
+
+.left-panel p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #4b5563;
+}
+
+/* Right panel */
+.right-panel {
+    flex: 0.8;
+    background: #ffffff;
+    padding: 80px 55px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Title */
+.login-title {
+    text-align: center;
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: #2563eb;
+    margin-bottom: 35px;
+    font-weight: 700;
+}
+
+/* Message */
+.message-box {
+    background: #fff1f1;
+    border-left: 4px solid #ef4444;
+    padding: 10px 14px;
+    border-radius: 8px;
+    color: #b91c1c;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+/* Inputs */
+input[type="text"],
+input[type="password"] {
+    width: 100%;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    border-radius: 30px;
+    border: 1px solid #dbe3ff;
+    background: #f9fbff;
+    font-size: 14px;
+    outline: none;
+    transition: 0.3s;
+}
+
+input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+}
+
+input::placeholder {
+    color: #94a3b8;
+}
+
+/* Button */
+button {
+    margin-top: 10px;
+    padding: 14px;
+    border-radius: 30px;
+    border: none;
+    background: #3b82f6;   /* Professional medical blue */
+    color: white;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+button:hover {
+    background: #2563eb;
+    transform: scale(1.04);
+    box-shadow: 0 10px 25px rgba(59,130,246,0.35);
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="main-container">
+
+    <div class="left-panel">
+        <h1>Welcome to Anaemia Prediction</h1>
+        <p>
+            Explainable Anaemia Prediction Framework using
+            Hybrid Models (Random Forest & XGBoost) for accurate
+            and transparent medical insights.
+        </p>
+    </div>
+
+    <div class="right-panel">
+        <div class="login-title">USER LOGIN</div>
+
+        {% if msg %}
+        <div class="message-box">
+            {{ msg }}
+        </div>
+        {% endif %}
+
+        <form name="f1" method="post" action="/UserLoginAction" onsubmit="return validate(this);">
+            <input type="text" name="t1" placeholder="Username">
+            <input type="password" name="t2" placeholder="Password">
+            <button type="submit">LOGIN</button>
+        </form>
+    </div>
+
+</div>
+
+</body>
+</html>
